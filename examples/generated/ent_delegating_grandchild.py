@@ -78,7 +78,7 @@ class EntDelegatingGrandchild(
 
     if TYPE_CHECKING:
 
-        async def gen_delegating_child(self) -> "EntDelegatingChild":
+        async def gen_delegating_child(self) -> "EntDelegatingChild" | None:
             pass
 
         async def genx_delegating_child(self) -> "EntDelegatingChild":

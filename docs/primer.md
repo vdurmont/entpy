@@ -99,8 +99,10 @@ and let static analysis catch mistakes before runtime.
 An `EdgeField("workspace", ...)` is stored as `workspace_id`; pass the logical
 name without `_id`. Code generation also provides `gen_workspace()` to load the
 edge through Ent privacy, and `genx_workspace()`, which raises
-`EntNotFoundError` where `gen_workspace()` would return `None`. An edge may
-target a concrete schema or a pattern.
+`EntNotFoundError` where `gen_workspace()` would return `None`. `gen_` returns
+`None` on a `.not_null()` edge too, when the viewer cannot read the target, so
+use `genx_` wherever the target must be there. An edge may target a concrete
+schema or a pattern.
 
 Common chaining methods include:
 
@@ -272,7 +274,7 @@ was loaded. Field access feels model-like, and generated edge methods keep the
 same viewer context:
 
 ```python
-workspace = await document.gen_workspace()
+workspace = await document.genx_workspace()
 raw_model = document.model  # Escape hatch: no additional Ent abstraction.
 ```
 

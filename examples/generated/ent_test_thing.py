@@ -116,7 +116,7 @@ class IEntTestThing(
 
     if TYPE_CHECKING:
 
-        async def gen_obj5(self) -> "EntTestObject5":
+        async def gen_obj5(self) -> "EntTestObject5" | None:
             pass
 
         async def genx_obj5(self) -> "EntTestObject5":

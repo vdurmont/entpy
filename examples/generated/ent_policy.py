@@ -76,7 +76,7 @@ class EntPolicy(
 
     if TYPE_CHECKING:
 
-        async def gen_credential(self) -> "EntCredential":
+        async def gen_credential(self) -> "EntCredential" | None:
             pass
 
         async def genx_credential(self) -> "EntCredential":

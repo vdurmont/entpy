@@ -498,7 +498,7 @@ class EntTestObject(
 
     if TYPE_CHECKING:
 
-        async def gen_required_sub_object(self) -> "EntTestSubObject":
+        async def gen_required_sub_object(self) -> "EntTestSubObject" | None:
             pass
 
         async def genx_required_sub_object(self) -> "EntTestSubObject":
