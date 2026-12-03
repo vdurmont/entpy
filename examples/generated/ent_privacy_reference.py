@@ -21,16 +21,22 @@ from entpy.framework.mutators import (
 )
 from entpy.framework.query import EntObjectQuery
 from entpy.framework.types import Uuid
+from entpy.model import APIEntity
 from functools import cache
 from privacy import PrivacyMixin
+from pydantic import Field as APIField
+from pydantic import SerializeAsAny
 from sentinels import NOTHING, Sentinel  # type: ignore[import-untyped]
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.orm import relationship
+from tiers import Tier
+from typing import Any, Literal, overload
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .ent_privacy_parent import EntPrivacyParentModel
+    from .ent_privacy_parent import EntPrivacyParentItemAPIModel
     from entpy import Ent
     from .ent_privacy_parent import EntPrivacyParent
     from entpy import Field
@@ -59,6 +65,14 @@ class EntPrivacyReferenceModel(EntModel):
         "EntPrivacyParentModel",
         primaryjoin="EntPrivacyReferenceModel.strict_parent_id == EntPrivacyParentModel.id",
     )
+
+
+class EntPrivacyReferenceItemAPIModel(APIEntity):
+    parent: SerializeAsAny[EntPrivacyParentItemAPIModel] | None = APIField(...)
+
+
+class EntPrivacyReferenceDetailedAPIModel(EntPrivacyReferenceItemAPIModel):
+    pass
 
 
 class EntPrivacyReferencePending(EntPending[EntPrivacyReferenceModel]):
@@ -118,6 +132,47 @@ class EntPrivacyReference(
         vc: ExampleViewerContext,
     ) -> EntPrivacyReferenceQuery:
         return EntPrivacyReferenceQuery(vc=vc)
+
+    @overload
+    async def gen_serialize(
+        self, tier: Literal[Tier.ITEM]
+    ) -> EntPrivacyReferenceItemAPIModel: ...
+
+    @overload
+    async def gen_serialize(
+        self, tier: Literal[Tier.DETAILED]
+    ) -> EntPrivacyReferenceDetailedAPIModel: ...
+
+    @overload
+    async def gen_serialize(self, tier: Tier) -> EntPrivacyReferenceItemAPIModel: ...
+
+    async def gen_serialize(self, tier: Tier) -> EntPrivacyReferenceItemAPIModel:
+        from .all_models import ensure_api_models_built
+
+        ensure_api_models_built()
+        values: dict[str, Any] = {
+            "id": self.id,
+            "entity_type": "EntPrivacyReference",
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+            "soft_deleted_at": self.soft_deleted_at,
+        }
+        if tier in (
+            Tier.ITEM,
+            Tier.DETAILED,
+        ):
+            edge_parent = await self.gen_parent()
+            values["parent"] = (
+                None
+                if edge_parent is None
+                else await edge_parent.gen_serialize(Tier.ITEM)
+            )
+
+        api_models: dict[Tier, type[EntPrivacyReferenceItemAPIModel]] = {
+            Tier.ITEM: EntPrivacyReferenceItemAPIModel,
+            Tier.DETAILED: EntPrivacyReferenceDetailedAPIModel,
+        }
+        return api_models[tier].model_validate(values)
 
 
 class EntPrivacyReferenceQuery(

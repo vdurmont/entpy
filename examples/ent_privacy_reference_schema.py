@@ -9,6 +9,7 @@ from entpy import (
 )
 
 from ent_privacy_parent_schema import EntPrivacyParentSchema
+from tiers import Tier
 
 
 class EntPrivacyReferenceSchema(Schema):
@@ -16,7 +17,10 @@ class EntPrivacyReferenceSchema(Schema):
 
     def get_fields(self) -> list[Field]:
         return [
-            EdgeField("parent", EntPrivacyParentSchema).not_null().nullable_on_read(),
+            EdgeField("parent", EntPrivacyParentSchema)
+            .not_null()
+            .nullable_on_read()
+            .serialize(Tier.ITEM),
             EdgeField("strict_parent", EntPrivacyParentSchema).not_null(),
         ]
 

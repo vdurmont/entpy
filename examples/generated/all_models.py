@@ -87,6 +87,10 @@ from .ent_inherited_test_top import EntInheritedTestTopItemAPIModel
 from .ent_inherited_test_top import EntInheritedTestTopDetailedAPIModel
 from .ent_parent import EntParentItemAPIModel
 from .ent_parent import EntParentDetailedAPIModel
+from .ent_privacy_parent import EntPrivacyParentItemAPIModel
+from .ent_privacy_parent import EntPrivacyParentDetailedAPIModel
+from .ent_privacy_reference import EntPrivacyReferenceItemAPIModel
+from .ent_privacy_reference import EntPrivacyReferenceDetailedAPIModel
 from .ent_test_object2 import EntTestObject2ItemAPIModel
 from .ent_test_object2 import EntTestObject2DetailedAPIModel
 from .ent_test_object import EntTestObjectItemAPIModel
@@ -146,6 +150,10 @@ _API_MODELS: list[type[BaseModel]] = [
     EntInheritedTestTopDetailedAPIModel,
     EntParentItemAPIModel,
     EntParentDetailedAPIModel,
+    EntPrivacyParentItemAPIModel,
+    EntPrivacyParentDetailedAPIModel,
+    EntPrivacyReferenceItemAPIModel,
+    EntPrivacyReferenceDetailedAPIModel,
     EntTestObject2ItemAPIModel,
     EntTestObject2DetailedAPIModel,
     EntTestObjectItemAPIModel,

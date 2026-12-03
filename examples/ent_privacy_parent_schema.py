@@ -8,13 +8,17 @@ from entpy import (
     StringField,
 )
 
+from tiers import Tier
 from rules import AllowIfOmniscientViewerContext, AllowIfTestViewerContext
 
 
 class EntPrivacyParentSchema(Schema):
     def get_fields(self) -> list[Field]:
         return [
-            StringField("name", 100).not_null().example("Privacy Parent"),
+            StringField("name", 100)
+            .not_null()
+            .example("Privacy Parent")
+            .serialize(Tier.ITEM),
         ]
 
     def get_privacy_config(self, action: Action) -> list[EdgeDelegate | PrivacyRule]:

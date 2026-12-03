@@ -10,6 +10,10 @@ from generated.ent_inherited_test import EntInheritedTestExample
 from generated.ent_inherited_test2 import EntInheritedTest2Example
 from generated.ent_inherited_test_middle import IEntInheritedTestMiddle
 from generated.ent_parent import EntParentExample
+from generated.ent_privacy_reference import (
+    EntPrivacyReference,
+    EntPrivacyReferenceExample,
+)
 from generated.ent_test_object import EntTestObjectExample
 from tiers import Tier
 
@@ -107,6 +111,27 @@ async def test_a_missing_nullable_edge_is_null(vc: ExampleViewerContext) -> None
     result = (await ent.gen_serialize(Tier.DETAILED)).model_dump(mode="json")
 
     assert result["grand_parent"] is None
+
+
+async def test_a_hidden_nullable_on_read_edge_is_null(
+    vc: ExampleViewerContext,
+) -> None:
+    created = await EntPrivacyReferenceExample.gen_create(ExampleTestViewerContext())
+    reference = await EntPrivacyReference.genx(vc, created.id)
+
+    result = (await reference.gen_serialize(Tier.ITEM)).model_dump(mode="json")
+
+    assert result["parent"] is None
+
+
+async def test_a_readable_nullable_on_read_edge_is_nested() -> None:
+    vc = ExampleTestViewerContext()
+    reference = await EntPrivacyReferenceExample.gen_create(vc)
+
+    result = (await reference.gen_serialize(Tier.ITEM)).model_dump(mode="json")
+
+    assert result["parent"]["id"] == str(reference.parent_id)
+    assert result["parent"]["name"] == "Privacy Parent"
 
 
 async def test_edge_to_a_pattern_serializes_the_concrete_ent(

@@ -248,7 +248,7 @@ Loading the edge runs the target's read privacy, so `gen_my_object()` on a `not_
 ```python
 EdgeField("my_object", EntMyOtherObjectSchema).not_null().nullable_on_read()
 ```
-The column stays required, but `gen_my_object()` returns `EntMyOtherObject | None`: `None` means the target is not readable or is soft-deleted. `my_object_id` is always readable, so use it when you only need the id. An edge that a READ `EdgeDelegate` uses cannot be nullable on read, because delegating READ makes its target readable whenever this Ent is. A nullable-on-read edge cannot be serialized.
+The column stays required, but `gen_my_object()` returns `EntMyOtherObject | None`: `None` means the target is not readable or is soft-deleted. `my_object_id` is always readable, so use it when you only need the id. An edge that a READ `EdgeDelegate` uses cannot be nullable on read, because delegating READ makes its target readable whenever this Ent is.
 
 Note that you should not use a field name that ends with `_id`, this will be added for you automatically.
 - `EnumField` that stores a python enum.
@@ -344,7 +344,7 @@ model = await my_object.gen_serialize(Tier.ITEM)  # EntMyObjectItemAPIModel
 model.model_dump(mode="json")
 ```
 
-- Edges load under the Ent's viewer context and serialize at their nested tier. A nullable edge that is unset, or that the viewer cannot read, is `None`; a non-null edge that cannot be read raises, as `genx` does.
+- Edges load under the Ent's viewer context and serialize at their nested tier. A nullable edge that is unset, or that the viewer cannot read, is `None`, and so is a `nullable_on_read()` edge the viewer cannot read; any other non-null edge that cannot be read raises, as `genx` does.
 - On a pattern, `gen_serialize` is abstract, so an Ent loaded through its pattern serializes as its implementation.
 - Gencode fails if serialization nests in a cycle, and names the path: `EntUser[ITEM] -> workspace -> EntWorkspace[ITEM] -> creator -> EntUser[ITEM]`.
 

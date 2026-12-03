@@ -97,10 +97,6 @@ def validate_descriptor(
         if isinstance(field, BytesField) and field.is_encrypted:
             raise ValueError(f"{label} is encrypted and cannot be serialized.")
         if isinstance(field, EdgeField):
-            if field.is_nullable_on_read:
-                raise ValueError(
-                    f"{label} is nullable on read and cannot be serialized."
-                )
             nested = _nested_tier(field, ctx)
             if nested is None:
                 raise ValueError(
@@ -205,7 +201,7 @@ def _python_type(field: Field, ctx: SerializationContext) -> GeneratedContent:
             imports.append("from datetime import time")
         elif isinstance(field, IntervalField):
             imports.append("from datetime import timedelta")
-    if field.nullable:
+    if field.reads_as_nullable if isinstance(field, EdgeField) else field.nullable:
         python_type += " | None"
     return GeneratedContent(
         code=python_type, imports=imports, type_checking_imports=type_checking_imports
@@ -337,7 +333,7 @@ def generate_schema_serialize(
                     raise ValueError(f"Edge {field.original_name} has no nested tier.")
                 variable = f"edge_{field.original_name}"
                 value = f"await {variable}.gen_serialize({_tier_ref(ctx, nested)})"
-                if field.nullable:
+                if field.reads_as_nullable:
                     value = f"None if {variable} is None else {value}"
                 lines += (
                     f"            {variable} = await self.gen_{field.original_name}()\n"
