@@ -98,7 +98,9 @@ and let static analysis catch mistakes before runtime.
 
 An `EdgeField("workspace", ...)` is stored as `workspace_id`; pass the logical
 name without `_id`. Code generation also provides `gen_workspace()` to load the
-edge through Ent privacy. An edge may target a concrete schema or a pattern.
+edge through Ent privacy, and `genx_workspace()`, which raises
+`EntNotFoundError` where `gen_workspace()` would return `None`. An edge may
+target a concrete schema or a pattern.
 
 Common chaining methods include:
 

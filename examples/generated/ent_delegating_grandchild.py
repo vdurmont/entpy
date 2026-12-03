@@ -81,6 +81,9 @@ class EntDelegatingGrandchild(
         async def gen_delegating_child(self) -> "EntDelegatingChild":
             pass
 
+        async def genx_delegating_child(self) -> "EntDelegatingChild":
+            pass
+
     @classmethod
     @cache
     def _get_edge_type(cls, edge_name: str) -> tuple[type[Ent], bool]:

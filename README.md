@@ -241,7 +241,7 @@ DatetimeField("my_date")
 ```python
 EdgeField("my_object", EntMyOtherObjectSchema)
 ```
-This field will be stored in the database as `my_object_id: UUID` and we will also generate a utility function `async def gen_my_object(self) -> EntMyOtherObject` to easily load the edge.
+This field will be stored in the database as `my_object_id: UUID` and we will also generate two functions to load the edge: `async def gen_my_object(self) -> EntMyOtherObject | None`, which returns `None` when the edge is unset (or `-> EntMyOtherObject` on a `not_null()` edge), and `async def genx_my_object(self) -> EntMyOtherObject`, which raises `EntNotFoundError` instead of returning `None`.
 
 Note that you should not use a field name that ends with `_id`, this will be added for you automatically.
 - `EnumField` that stores a python enum.

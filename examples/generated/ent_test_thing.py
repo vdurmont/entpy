@@ -119,7 +119,13 @@ class IEntTestThing(
         async def gen_obj5(self) -> "EntTestObject5":
             pass
 
+        async def genx_obj5(self) -> "EntTestObject5":
+            pass
+
         async def gen_obj5_opt(self) -> "EntTestObject5" | None:
+            pass
+
+        async def genx_obj5_opt(self) -> "EntTestObject5":
             pass
 
         @classmethod

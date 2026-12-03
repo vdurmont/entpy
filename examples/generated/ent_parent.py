@@ -93,6 +93,9 @@ class EntParent(
         async def gen_grand_parent(self) -> "EntGrandParent":
             pass
 
+        async def genx_grand_parent(self) -> "EntGrandParent":
+            pass
+
     @classmethod
     @cache
     def _get_edge_type(cls, edge_name: str) -> tuple[type[Ent], bool]:

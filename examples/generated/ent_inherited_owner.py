@@ -84,6 +84,9 @@ class EntInheritedOwner(
         async def gen_inherited(self) -> "IEntInheritedTestMiddle":
             pass
 
+        async def genx_inherited(self) -> "IEntInheritedTestMiddle":
+            pass
+
     @classmethod
     @cache
     def _get_edge_type(cls, edge_name: str) -> tuple[type[Ent], bool]:
