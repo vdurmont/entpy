@@ -90,7 +90,7 @@ class EntParent(
 
     if TYPE_CHECKING:
 
-        async def gen_grand_parent(self) -> "EntGrandParent":
+        async def gen_grand_parent(self) -> "EntGrandParent" | None:
             pass
 
         async def genx_grand_parent(self) -> "EntGrandParent":
@@ -144,7 +144,7 @@ class EntParent(
         ):
             values["name"] = self.name
         if tier in (Tier.DETAILED,):
-            edge_grand_parent = await self.gen_grand_parent()
+            edge_grand_parent = await self.genx_grand_parent()
             values["grand_parent"] = await edge_grand_parent.gen_serialize(Tier.ITEM)
 
         api_models: dict[Tier, type[EntParentItemAPIModel]] = {

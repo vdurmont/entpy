@@ -187,7 +187,7 @@ def _generate_edge_gens(
                 )
                 load = f"from {module} import {field.get_edge_type()}\n        "
             type_stubs += f"""
-        async def gen_{field.original_name}(self) -> "{field.get_edge_type()}"{" | None" if field.nullable else ""}:
+        async def gen_{field.original_name}(self) -> "{field.get_edge_type()}" | None:
             pass
 
         async def genx_{field.original_name}(self) -> "{field.get_edge_type()}":

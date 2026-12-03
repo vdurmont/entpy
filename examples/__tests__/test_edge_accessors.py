@@ -9,6 +9,17 @@ from generated.ent_test_sub_object import EntTestSubObjectExample
 from generated.ent_test_thing import IEntTestThing
 
 
+async def test_gen_returns_none_when_required_target_is_hidden(
+    vc: ExampleViewerContext,
+) -> None:
+    child = await EntChildExample.gen_create(vc)
+    await EntParentMutator.soft_delete(vc, await child.genx_parent()).gen_save()
+    reloaded = await EntChild.genx(ExampleTestViewerContext(), child.id)
+
+    assert await reloaded.gen_parent() is None
+    assert reloaded.parent_id == child.parent_id
+
+
 async def test_genx_returns_required_edge(vc: ExampleViewerContext) -> None:
     child = await EntChildExample.gen_create(vc)
 
@@ -52,8 +63,6 @@ async def test_genx_names_the_edge_when_target_is_hidden(
     )
     with pytest.raises(EntNotFoundError, match=message):
         await reloaded.genx_parent()
-    with pytest.raises(EntNotFoundError, match=message):
-        await reloaded.gen_parent()
 
 
 async def test_genx_through_pattern(vc: ExampleViewerContext) -> None:

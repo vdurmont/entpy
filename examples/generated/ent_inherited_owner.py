@@ -81,7 +81,7 @@ class EntInheritedOwner(
 
     if TYPE_CHECKING:
 
-        async def gen_inherited(self) -> "IEntInheritedTestMiddle":
+        async def gen_inherited(self) -> "IEntInheritedTestMiddle" | None:
             pass
 
         async def genx_inherited(self) -> "IEntInheritedTestMiddle":
@@ -135,7 +135,7 @@ class EntInheritedOwner(
         ):
             values["name"] = self.name
         if tier in (Tier.DETAILED,):
-            edge_inherited = await self.gen_inherited()
+            edge_inherited = await self.genx_inherited()
             values["inherited"] = await edge_inherited.gen_serialize(Tier.ITEM)
 
         api_models: dict[Tier, type[EntInheritedOwnerItemAPIModel]] = {

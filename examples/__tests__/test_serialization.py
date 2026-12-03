@@ -1,9 +1,12 @@
 from datetime import UTC, datetime
 
+import pytest
+from entpy import EntNotFoundError
 from entpy.model import APIEntity
 from evc import ExampleTestViewerContext, ExampleViewerContext
 from generated import ent_test_object3
 from generated.ent_child import EntChild, EntChildExample, EntChildMutator
+from generated.ent_parent import EntParentMutator
 from generated.ent_grand_parent import EntGrandParentExample
 from generated.ent_inherited_owner import EntInheritedOwnerExample
 from generated.ent_inherited_test import EntInheritedTestExample
@@ -107,6 +110,15 @@ async def test_a_missing_nullable_edge_is_null(vc: ExampleViewerContext) -> None
     result = (await ent.gen_serialize(Tier.DETAILED)).model_dump(mode="json")
 
     assert result["grand_parent"] is None
+
+
+async def test_a_hidden_required_edge_raises(vc: ExampleViewerContext) -> None:
+    child = await EntChildExample.gen_create(vc)
+    await EntParentMutator.soft_delete(vc, await child.genx_parent()).gen_save()
+    reloaded = await EntChild.genx(ExampleTestViewerContext(), child.id)
+
+    with pytest.raises(EntNotFoundError, match="edge parent"):
+        await reloaded.gen_serialize(Tier.ITEM)
 
 
 async def test_edge_to_a_pattern_serializes_the_concrete_ent(

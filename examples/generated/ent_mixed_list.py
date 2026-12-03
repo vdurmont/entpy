@@ -78,7 +78,7 @@ class EntMixedList(
 
     if TYPE_CHECKING:
 
-        async def gen_privacy_parent(self) -> "EntPrivacyParent":
+        async def gen_privacy_parent(self) -> "EntPrivacyParent" | None:
             pass
 
         async def genx_privacy_parent(self) -> "EntPrivacyParent":

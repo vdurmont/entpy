@@ -33,25 +33,26 @@ async def test_required_edge_hidden_when_target_soft_deleted(
     vc: ExampleViewerContext,
 ) -> None:
     child = await EntChildExample.gen_create(vc)
-    parent = await child.gen_parent()
+    parent = await child.genx_parent()
     await EntParentMutator.soft_delete(vc, parent).gen_save()
 
     test_vc = ExampleTestViewerContext()
     reloaded = await EntChild.genx(test_vc, child.id)
+    assert await reloaded.gen_parent() is None
     with pytest.raises(EntNotFoundError):
-        await reloaded.gen_parent()
+        await reloaded.genx_parent()
 
 
 async def test_required_edge_follows_stored_include_soft_deleted(
     vc: ExampleViewerContext,
 ) -> None:
     child = await EntChildExample.gen_create(vc)
-    parent = await child.gen_parent()
+    parent = await child.genx_parent()
     await EntParentMutator.soft_delete(vc, parent).gen_save()
 
     test_vc = ExampleTestViewerContext()
     reloaded = await EntChild.genx(test_vc, child.id, include_soft_deleted=True)
-    found = await reloaded.gen_parent()
+    found = await reloaded.genx_parent()
     assert found.id == parent.id
     assert found.soft_deleted_at is not None
 
@@ -60,13 +61,13 @@ async def test_stored_include_soft_deleted_is_transitive(
     vc: ExampleViewerContext,
 ) -> None:
     child = await EntChildExample.gen_create(vc)
-    parent = await child.gen_parent()
-    grand_parent = await parent.gen_grand_parent()
+    parent = await child.genx_parent()
+    grand_parent = await parent.genx_grand_parent()
     await EntGrandParentMutator.soft_delete(vc, grand_parent).gen_save()
 
     test_vc = ExampleTestViewerContext()
     reloaded = await EntChild.genx(test_vc, child.id, include_soft_deleted=True)
-    found = await (await reloaded.gen_parent()).gen_grand_parent()
+    found = await (await reloaded.genx_parent()).genx_grand_parent()
     assert found.id == grand_parent.id
     assert found.soft_deleted_at is not None
 
@@ -92,12 +93,12 @@ async def test_nullable_edge_follows_stored_include_soft_deleted(
 
 async def test_pattern_gen_propagates_to_edges(vc: ExampleViewerContext) -> None:
     obj = await EntTestObjectExample.gen_create(vc)
-    obj5 = await obj.gen_obj5()
+    obj5 = await obj.genx_obj5()
     await EntTestObject5Mutator.soft_delete(vc, obj5).gen_save()
 
     test_vc = ExampleTestViewerContext()
     reloaded = await IEntTestThing.genx(test_vc, obj.id, include_soft_deleted=True)
-    found = await reloaded.gen_obj5()
+    found = await reloaded.genx_obj5()
     assert found.id == obj5.id
 
 
@@ -105,13 +106,12 @@ async def test_query_with_soft_deleted_propagates_to_edges(
     vc: ExampleViewerContext,
 ) -> None:
     child = await EntChildExample.gen_create(vc)
-    parent = await child.gen_parent()
+    parent = await child.genx_parent()
     await EntParentMutator.soft_delete(vc, parent).gen_save()
 
     test_vc = ExampleTestViewerContext()
     ents = await EntChild.query(test_vc).where(EntChild.m.id == child.id).gen()
-    with pytest.raises(EntNotFoundError):
-        await ents[0].gen_parent()
+    assert await ents[0].gen_parent() is None
 
     ents = (
         await EntChild.query(test_vc)
@@ -119,5 +119,5 @@ async def test_query_with_soft_deleted_propagates_to_edges(
         .with_soft_deleted()
         .gen()
     )
-    found = await ents[0].gen_parent()
+    found = await ents[0].genx_parent()
     assert found.id == parent.id

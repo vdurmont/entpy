@@ -90,7 +90,7 @@ class EntChild(
 
     if TYPE_CHECKING:
 
-        async def gen_parent(self) -> "EntParent":
+        async def gen_parent(self) -> "EntParent" | None:
             pass
 
         async def genx_parent(self) -> "EntParent":
@@ -141,7 +141,7 @@ class EntChild(
             Tier.DETAILED,
         ):
             values["name"] = self.name
-            edge_parent = await self.gen_parent()
+            edge_parent = await self.genx_parent()
             values["parent"] = await edge_parent.gen_serialize(Tier.ITEM)
 
         api_models: dict[Tier, type[EntChildItemAPIModel]] = {

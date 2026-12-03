@@ -333,11 +333,10 @@ def generate_schema_serialize(
                     raise ValueError(f"Edge {field.original_name} has no nested tier.")
                 variable = f"edge_{field.original_name}"
                 value = f"await {variable}.gen_serialize({_tier_ref(ctx, nested)})"
+                accessor = "gen" if field.nullable else "genx"
                 if field.nullable:
                     value = f"None if {variable} is None else {value}"
-                lines += (
-                    f"            {variable} = await self.gen_{field.original_name}()\n"
-                )
+                lines += f"            {variable} = await self.{accessor}_{field.original_name}()\n"
                 lines += f'            values["{key}"] = {value}\n'
             else:
                 lines += f'            values["{key}"] = self.{field.name}\n'

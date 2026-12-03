@@ -110,7 +110,7 @@ async def test_query_pattern_edge(vc: ExampleViewerContext) -> None:
     )
     thing = await IEntTestThing.genx(vc, obj.id)
 
-    non_opt = await thing.gen_obj5()
+    non_opt = await thing.genx_obj5()
     opt = await thing.gen_obj5_opt()
     assert non_opt.id == obj5_1.id
     assert opt is not None

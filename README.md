@@ -92,7 +92,7 @@ fetches, so the whole traversal reachable from it sees soft-deleted rows too:
 
 ```python
 # Both hops resolve even if the parent and the grand parent are soft deleted.
-grand_parent = await (await ent.gen_parent()).gen_grand_parent()
+grand_parent = await (await ent.genx_parent()).genx_grand_parent()
 ```
 
 `query(vc).with_soft_deleted()` marks the Ents it returns the same way.
@@ -241,7 +241,7 @@ DatetimeField("my_date")
 ```python
 EdgeField("my_object", EntMyOtherObjectSchema)
 ```
-This field will be stored in the database as `my_object_id: UUID` and we will also generate two functions to load the edge: `async def gen_my_object(self) -> EntMyOtherObject | None`, which returns `None` when the edge is unset (or `-> EntMyOtherObject` on a `not_null()` edge), and `async def genx_my_object(self) -> EntMyOtherObject`, which raises `EntNotFoundError` instead of returning `None`.
+This field will be stored in the database as `my_object_id: UUID` and we will also generate two functions to load the edge through the target's read privacy: `async def gen_my_object(self) -> EntMyOtherObject | None`, which returns `None` when the edge is unset or the viewer cannot read the target, and `async def genx_my_object(self) -> EntMyOtherObject`, which raises `EntNotFoundError` instead. A `not_null()` edge is always set, but its target can still be hidden by privacy or soft-deleted, so `gen_` returns `None` there too: use `genx_` when the caller needs the target, and `my_object_id` when it only needs the id.
 
 Note that you should not use a field name that ends with `_id`, this will be added for you automatically.
 - `EnumField` that stores a python enum.
@@ -337,7 +337,7 @@ model = await my_object.gen_serialize(Tier.ITEM)  # EntMyObjectItemAPIModel
 model.model_dump(mode="json")
 ```
 
-- Edges load under the Ent's viewer context and serialize at their nested tier. A nullable edge that is unset, or that the viewer cannot read, is `None`; a non-null edge that cannot be read raises, as `genx` does.
+- Edges load under the Ent's viewer context and serialize at their nested tier. A nullable edge that is unset, or that the viewer cannot read, is `None`; a `not_null()` edge that the viewer cannot read raises, as `genx_<edge>()` does.
 - On a pattern, `gen_serialize` is abstract, so an Ent loaded through its pattern serializes as its implementation.
 - Gencode fails if serialization nests in a cycle, and names the path: `EntUser[ITEM] -> workspace -> EntWorkspace[ITEM] -> creator -> EntUser[ITEM]`.
 
