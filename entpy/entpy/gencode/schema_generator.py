@@ -237,6 +237,14 @@ def _validate_privacy_config(schema: Schema) -> None:
                             raise ValueError(
                                 f"Edge {item.edge_name} cannot be used to delegate the privacy of {type(schema).__name__} because it is nullable."
                             )
+                        if (
+                            field.is_nullable_on_read
+                            and action == Action.READ
+                            and item.actions.get(action, action) is not None
+                        ):
+                            raise ValueError(
+                                f"Edge {item.edge_name} of {type(schema).__name__} delegates READ privacy, so its target is always readable: it cannot be nullable on read."
+                            )
                         found = True
                         break
                 if not found:

@@ -243,6 +243,13 @@ EdgeField("my_object", EntMyOtherObjectSchema)
 ```
 This field will be stored in the database as `my_object_id: UUID` and we will also generate two functions to load the edge: `async def gen_my_object(self) -> EntMyOtherObject | None`, which returns `None` when the edge is unset (or `-> EntMyOtherObject` on a `not_null()` edge), and `async def genx_my_object(self) -> EntMyOtherObject`, which raises `EntNotFoundError` instead of returning `None`.
 
+Loading the edge runs the target's read privacy, so `gen_my_object()` on a `not_null()` edge raises `EntNotFoundError` when the viewer cannot read the target. When a viewer who can read this Ent may legitimately be unable to read its target, mark the edge `nullable_on_read()`:
+
+```python
+EdgeField("my_object", EntMyOtherObjectSchema).not_null().nullable_on_read()
+```
+The column stays required, but `gen_my_object()` returns `EntMyOtherObject | None`: `None` means the target is not readable or is soft-deleted. `my_object_id` is always readable, so use it when you only need the id. An edge that a READ `EdgeDelegate` uses cannot be nullable on read, because delegating READ makes its target readable whenever this Ent is. A nullable-on-read edge cannot be serialized.
+
 Note that you should not use a field name that ends with `_id`, this will be added for you automatically.
 - `EnumField` that stores a python enum.
 

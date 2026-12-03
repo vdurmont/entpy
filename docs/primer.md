@@ -105,6 +105,8 @@ target a concrete schema or a pattern.
 Common chaining methods include:
 
 - `.not_null()` makes the otherwise-nullable field required;
+- `.nullable_on_read()`, on a required edge, makes `gen_<edge>()` return
+  `None` instead of raising when the viewer cannot read the target;
 - `.default(value)` supplies a stored default on field types that support it;
 - `.example(value)` or `.dynamic_example(factory)` tells the generated example
   builder how to populate the field; required scalar fields need an example,
@@ -280,6 +282,13 @@ Loading an Ent runs `READ` privacy. `gen()` returns `None` when the row does not
 exist *or is not visible*; `genx()` raises `EntNotFoundError` in either case.
 This deliberate indistinguishability avoids leaking the existence of private
 rows.
+
+Edge methods follow the same privacy. `gen_<edge>()` on a required edge raises
+`EntNotFoundError` when the target is hidden, so a required edge whose target
+may legitimately be unreadable to someone who can read the source should be
+marked `.nullable_on_read()`: the column stays required, and
+`gen_<edge>()` returns `None` for that viewer. The `<edge>_id` field stays
+readable either way.
 
 > [!NOTE]
 > Pass loaded Ents across application and service boundaries when the callee

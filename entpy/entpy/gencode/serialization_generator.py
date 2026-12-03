@@ -97,6 +97,10 @@ def validate_descriptor(
         if isinstance(field, BytesField) and field.is_encrypted:
             raise ValueError(f"{label} is encrypted and cannot be serialized.")
         if isinstance(field, EdgeField):
+            if field.is_nullable_on_read:
+                raise ValueError(
+                    f"{label} is nullable on read and cannot be serialized."
+                )
             nested = _nested_tier(field, ctx)
             if nested is None:
                 raise ValueError(

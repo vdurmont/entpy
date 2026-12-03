@@ -283,8 +283,8 @@ class Ent[VC: ViewerContext, ENTMODEL: ModelMixin](
     async def _gen_edge(
         self, edge_name: str
     ) -> "Ent[ViewerContext, ModelMixin] | None":
-        ent_type, nullable = self._get_edge_type(edge_name)
-        if not nullable:
+        ent_type, reads_as_nullable = self._get_edge_type(edge_name)
+        if not reads_as_nullable:
             return await self._genx_edge(edge_name)
         edge_id = getattr(self.model, f"{edge_name}_id")
         if edge_id is None:

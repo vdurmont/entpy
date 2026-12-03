@@ -42,6 +42,8 @@ from .ent_policy import EntPolicyModel  # noqa: F401
 from .ent_policy import EntPolicy
 from .ent_privacy_parent import EntPrivacyParentModel  # noqa: F401
 from .ent_privacy_parent import EntPrivacyParent
+from .ent_privacy_reference import EntPrivacyReferenceModel  # noqa: F401
+from .ent_privacy_reference import EntPrivacyReference
 from .ent_single_rule import EntSingleRuleModel  # noqa: F401
 from .ent_single_rule import EntSingleRule
 from .ent_test_object2 import EntTestObject2Model  # noqa: F401
@@ -108,6 +110,7 @@ UUID_TO_ENT: dict[bytes, type[Ent[ExampleViewerContext, EntModel]]] = {
     b"\xd5\x27": EntPassThenDeny,
     b"\x2f\x3a": EntPolicy,
     b"\xfe\x82": EntPrivacyParent,
+    b"\x74\x15": EntPrivacyReference,
     b"\x39\x63": EntSingleRule,
     b"\x7c\x9a": EntTestObject2,
     b"\x38\xe7": EntTestObject3,
