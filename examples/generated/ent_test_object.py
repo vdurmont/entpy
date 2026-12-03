@@ -501,16 +501,31 @@ class EntTestObject(
         async def gen_required_sub_object(self) -> "EntTestSubObject":
             pass
 
+        async def genx_required_sub_object(self) -> "EntTestSubObject":
+            pass
+
         async def gen_optional_sub_object(self) -> "EntTestSubObject" | None:
+            pass
+
+        async def genx_optional_sub_object(self) -> "EntTestSubObject":
             pass
 
         async def gen_optional_sub_object_no_ex(self) -> "EntTestSubObject" | None:
             pass
 
+        async def genx_optional_sub_object_no_ex(self) -> "EntTestSubObject":
+            pass
+
         async def gen_self(self) -> "EntTestObject" | None:
             pass
 
+        async def genx_self(self) -> "EntTestObject":
+            pass
+
         async def gen_some_pattern(self) -> "IEntTestThing" | None:
+            pass
+
+        async def genx_some_pattern(self) -> "IEntTestThing":
             pass
 
         @classmethod

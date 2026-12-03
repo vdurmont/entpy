@@ -79,6 +79,9 @@ class EntPolicy(
         async def gen_credential(self) -> "EntCredential":
             pass
 
+        async def genx_credential(self) -> "EntCredential":
+            pass
+
     @classmethod
     @cache
     def _get_edge_type(cls, edge_name: str) -> tuple[type[Ent], bool]:

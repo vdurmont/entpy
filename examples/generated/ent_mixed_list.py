@@ -81,6 +81,9 @@ class EntMixedList(
         async def gen_privacy_parent(self) -> "EntPrivacyParent":
             pass
 
+        async def genx_privacy_parent(self) -> "EntPrivacyParent":
+            pass
+
     @classmethod
     @cache
     def _get_edge_type(cls, edge_name: str) -> tuple[type[Ent], bool]:

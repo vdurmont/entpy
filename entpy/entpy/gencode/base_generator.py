@@ -190,6 +190,9 @@ def _generate_edge_gens(
         async def gen_{field.original_name}(self) -> "{field.get_edge_type()}"{" | None" if field.nullable else ""}:
             pass
 
+        async def genx_{field.original_name}(self) -> "{field.get_edge_type()}":
+            pass
+
 """  # noqa: E501
 
             edge_types += f'            case "{field.original_name}":\n'

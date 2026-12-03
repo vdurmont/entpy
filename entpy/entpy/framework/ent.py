@@ -130,6 +130,8 @@ class Ent[VC: ViewerContext, ENTMODEL: ModelMixin](
         def __getattr__(self, name: str) -> Any:
             if name.startswith("gen_"):
                 return partial(self._gen_edge, name[4:])
+            if name.startswith("genx_"):
+                return partial(self._genx_edge, name[5:])
             return super().__getattr__(name)
 
     def __init__(
@@ -281,18 +283,31 @@ class Ent[VC: ViewerContext, ENTMODEL: ModelMixin](
     async def _gen_edge(
         self, edge_name: str
     ) -> "Ent[ViewerContext, ModelMixin] | None":
-        edge_id = getattr(self.model, f"{edge_name}_id")
         ent_type, nullable = self._get_edge_type(edge_name)
         if not nullable:
-            return await ent_type.genx(
-                self.vc, edge_id, include_soft_deleted=self.include_soft_deleted
-            )
-        elif edge_id:
-            return await ent_type.gen(
-                self.vc, edge_id, include_soft_deleted=self.include_soft_deleted
-            )
-        else:
+            return await self._genx_edge(edge_name)
+        edge_id = getattr(self.model, f"{edge_name}_id")
+        if edge_id is None:
             return None
+        return await ent_type.gen(
+            self.vc, edge_id, include_soft_deleted=self.include_soft_deleted
+        )
+
+    async def _genx_edge(self, edge_name: str) -> "Ent[ViewerContext, ModelMixin]":
+        edge_id = getattr(self.model, f"{edge_name}_id")
+        ent_type = self._get_edge_type(edge_name)[0]
+        source = f"{type(self).__name__} {self.id}"
+        if edge_id is None:
+            raise EntNotFoundError(f"{source}: edge {edge_name} has no value")
+        ent = await ent_type.gen(
+            self.vc, edge_id, include_soft_deleted=self.include_soft_deleted
+        )
+        if ent is None:
+            raise EntNotFoundError(
+                f"{source}: edge {edge_name} ({ent_type.__name__} {edge_id}) "
+                + "is not readable or is soft-deleted"
+            )
+        return ent
 
 
 class EntObjectBase[VC: ViewerContext, ENTMODEL: ModelMixin](Ent[VC, ENTMODEL]):

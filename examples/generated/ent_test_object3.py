@@ -74,6 +74,9 @@ class EntTestObject3(
         async def gen_other(self) -> "EntTestObject4" | None:
             pass
 
+        async def genx_other(self) -> "EntTestObject4":
+            pass
+
     @classmethod
     @cache
     def _get_edge_type(cls, edge_name: str) -> tuple[type[Ent], bool]:
