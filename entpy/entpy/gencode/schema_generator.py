@@ -10,6 +10,7 @@ from entpy.framework.fields.core import (
 from entpy.framework.fields.enum_field import EnumField
 from entpy.gencode.base_generator import generate as generate_base
 from entpy.gencode.example_generator import generate as generate_example
+from entpy.gencode.foreign_key_validation import validate_composite_foreign_keys
 from entpy.gencode.generated_content import GeneratedContent
 from entpy.gencode.introspection_generator import generate as generate_introspection
 from entpy.gencode.model_generator import generate as generate_model
@@ -46,6 +47,7 @@ def generate(
     _validate_privacy_config(schema)
     _validate_examples(schema)
     _validate_encrypted_fields(schema)
+    validate_composite_foreign_keys(schema)
     validate_descriptor(schema, serialization)
 
     model_content = generate_model(descriptor=schema, base_name=base_name)

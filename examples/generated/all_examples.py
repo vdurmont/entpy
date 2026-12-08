@@ -12,6 +12,7 @@ from .ent_guarded import EntGuardedExample
 from .ent_inherited_owner import EntInheritedOwnerExample
 from .ent_inherited_test2 import EntInheritedTest2Example
 from .ent_inherited_test import EntInheritedTestExample
+from .ent_lineage import EntLineageExample
 from .ent_mixed_list import EntMixedListExample
 from .ent_parent import EntParentExample
 from .ent_pass_then_deny import EntPassThenDenyExample
@@ -38,6 +39,7 @@ examples = [
     EntInheritedOwnerExample,
     EntInheritedTest2Example,
     EntInheritedTestExample,
+    EntLineageExample,
     EntMixedListExample,
     EntParentExample,
     EntPassThenDenyExample,

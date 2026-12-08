@@ -28,6 +28,7 @@ from pydantic import Field as APIField
 from pydantic import SerializeAsAny
 from sentinels import NOTHING, Sentinel  # type: ignore[import-untyped]
 from sqlalchemy import ForeignKey
+from sqlalchemy import Index
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.orm import relationship
@@ -58,6 +59,14 @@ class EntParentModel(EntModel):
         "EntGrandParentModel",
         primaryjoin="EntParentModel.grand_parent_id == EntGrandParentModel.id",
     )
+
+
+Index(
+    None,
+    EntParentModel.grand_parent_id,
+    EntParentModel.id,
+    unique=True,
+)
 
 
 class EntParentItemAPIModel(APIEntity):

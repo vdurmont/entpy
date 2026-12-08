@@ -244,6 +244,8 @@ EdgeField("my_object", EntMyOtherObjectSchema)
 This field will be stored in the database as `my_object_id: UUID` and we will also generate two functions to load the edge through the target's read privacy: `async def gen_my_object(self) -> EntMyOtherObject | None`, which returns `None` when the edge is unset or the viewer cannot read the target, and `async def genx_my_object(self) -> EntMyOtherObject`, which raises `EntNotFoundError` instead. A `not_null()` edge is always set, but its target can still be hidden by privacy or soft-deleted, so `gen_` returns `None` there too: use `genx_` when the caller needs the target, and `my_object_id` when it only needs the id.
 
 Note that you should not use a field name that ends with `_id`, this will be added for you automatically.
+
+When a reference must also agree with another column (a version that has to belong to the same document as the row), declare a `CompositeForeignKey` from the schema's `get_composite_foreign_keys()`. See "Composite foreign keys" in [the primer](docs/primer.md).
 - `EnumField` that stores a python enum.
 
 ```python

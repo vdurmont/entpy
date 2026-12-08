@@ -1,4 +1,5 @@
 from entpy import (
+    CompositeIndex,
     Field,
     Schema,
     StringField,
@@ -19,6 +20,13 @@ class EntParentSchema(Schema):
             .not_null()
             .serialize(Tier.DETAILED),
             StringField("name", 100).not_null().example("Vincent").serialize(Tier.ITEM),
+        ]
+
+    def get_composite_indexes(self) -> list[CompositeIndex]:
+        return [
+            CompositeIndex(
+                field_names=["grand_parent_id", "id"], unique=True, where=None
+            )
         ]
 
     def get_privacy_config(self, action: Action) -> list[EdgeDelegate | PrivacyRule]:

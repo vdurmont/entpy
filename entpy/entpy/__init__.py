@@ -1,4 +1,5 @@
 from .framework.action import Action  # noqa: F401
+from .framework.composite_foreign_key import CompositeForeignKey  # noqa: F401
 from .framework.composite_index import CompositeIndex  # noqa: F401
 from .framework.database import (
     db,
