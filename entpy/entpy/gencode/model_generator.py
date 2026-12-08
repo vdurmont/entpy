@@ -1,5 +1,6 @@
 from entpy import (
     BoolField,
+    CompositeForeignKey,
     CompositeIndex,
     DateField,
     DatetimeField,
@@ -190,8 +191,23 @@ def generate(descriptor: Descriptor, base_name: str) -> GeneratedContent:
         if isinstance(descriptor, Pattern)
         else f'__tablename__ = "{descriptor.get_table_name()}"'
     )
-    if descriptor.get_table_schema():
-        metadata += f'\n    __table_args__ = {"{"}"schema": "{descriptor.get_table_schema()}"{"}"}'
+    foreign_keys = [
+        _generate_foreign_key(foreign_key)
+        for foreign_key in descriptor.get_composite_foreign_keys()
+    ]
+    schema_arg = (
+        f'{{"schema": "{descriptor.get_table_schema()}"}}'
+        if descriptor.get_table_schema()
+        else None
+    )
+    if foreign_keys:
+        types_imports.append("from sqlalchemy import ForeignKeyConstraint")
+        table_args = foreign_keys + ([schema_arg] if schema_arg else [])
+        metadata += "\n    __table_args__ = (\n"
+        metadata += "".join(f"        {arg},\n" for arg in table_args)
+        metadata += "    )"
+    elif schema_arg:
+        metadata += f"\n    __table_args__ = {schema_arg}"
 
     extends = _generate_extends(descriptor=descriptor)
 
@@ -253,6 +269,19 @@ def _generate_index(index: CompositeIndex, base_name: str) -> str:
 {f"    postgresql_where = {index.where}," if index.where else ""}
 {f"    sqlite_where = {index.where}," if index.where else ""}
 )"""
+
+
+def _generate_foreign_key(foreign_key: CompositeForeignKey) -> str:
+    target_table = foreign_key.target.get_qualified_table_name()
+    columns = ", ".join(f'"{name}"' for name in foreign_key.field_names)
+    targets = ", ".join(
+        f'"{target_table}.{name}"' for name in foreign_key.target_field_names
+    )
+    name = f'name="{foreign_key.name}", ' if foreign_key.name else ""
+    return (
+        f"ForeignKeyConstraint([{columns}], [{targets}], {name}"
+        'deferrable=True, initially="DEFERRED")'
+    )
 
 
 def _generate_extends(descriptor: Descriptor) -> GeneratedContent:

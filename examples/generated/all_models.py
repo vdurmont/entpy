@@ -31,6 +31,8 @@ from .ent_inherited_test_middle_view import ent_inherited_test_middle_view  # no
 from .ent_inherited_test import EntInheritedTestModel  # noqa: F401
 from .ent_inherited_test import EntInheritedTest
 from .ent_inherited_test_top_view import ent_inherited_test_top_view  # noqa: F401
+from .ent_lineage import EntLineageModel  # noqa: F401
+from .ent_lineage import EntLineage
 from .ent_mixed_list import EntMixedListModel  # noqa: F401
 from .ent_mixed_list import EntMixedList
 from .ent_other_schema_pattern_view import ent_other_schema_pattern_view  # noqa: F401
@@ -103,6 +105,7 @@ UUID_TO_ENT: dict[bytes, type[Ent[ExampleViewerContext, EntModel]]] = {
     b"\x3a\x8c": EntInheritedOwner,
     b"\xae\xf7": EntInheritedTest2,
     b"\xb6\x61": EntInheritedTest,
+    b"\x5c\xa6": EntLineage,
     b"\x6f\xd4": EntMixedList,
     b"\x20\x33": EntParent,
     b"\xd5\x27": EntPassThenDeny,

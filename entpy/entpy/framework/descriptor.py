@@ -2,6 +2,7 @@ import re
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
+from entpy.framework.composite_foreign_key import CompositeForeignKey
 from entpy.framework.composite_index import CompositeIndex
 from entpy.framework.fields.core import Field, FieldWithDefault
 
@@ -41,6 +42,9 @@ class Descriptor(ABC):
         for pattern in self.get_patterns():
             indexs += pattern.get_composite_indexes()
         return indexs
+
+    def get_composite_foreign_keys(self) -> list[CompositeForeignKey]:
+        return []
 
     def get_event_fields(self) -> list[str]:
         return []

@@ -21,7 +21,7 @@ uniform:
 - generated, typed read, query, mutation, edge, and test-fixture APIs;
 - reusable interfaces that can span multiple concrete tables; and
 - one declarative source for fields, validation, preprocessing, indexes,
-  triggers, events, and documentation.
+  foreign keys, triggers, events, and documentation.
 
 The value is not “less SQL.” It is making the safe path the standard path.
 Application code should normally use Ents; direct model and session access is
@@ -173,6 +173,47 @@ but only needs to be unique within each concrete table.
 > can support filters beginning with `account_id`, but generally not a filter on
 > `day` alone. Avoid retaining redundant single-column and composite indexes
 > without a query-driven reason.
+
+#### Composite foreign keys
+
+Each `EdgeField` gets a single-column foreign key to the target's `id`. When a
+reference must also agree with another column, implement
+`get_composite_foreign_keys()`. For example, an item's `version` must belong to
+the same `document` as the item:
+
+```python
+def get_composite_foreign_keys(self) -> list[CompositeForeignKey]:
+    return [
+        CompositeForeignKey(
+            field_names=["document_id", "version_id"],
+            target=EntDocumentVersionSchema,
+            target_field_names=["document_id", "id"],
+            name="item_version_matches_document_fkey",
+        )
+    ]
+```
+
+Column names are generated model column names on both sides, as for indexes.
+The constraint is generated into the model's `__table_args__` as a deferrable,
+initially deferred `ForeignKeyConstraint`, like every edge foreign key, so a
+mismatch fails at commit with an `IntegrityError`. The edges keep their own
+single-column foreign keys.
+
+If any of the local columns is NULL the constraint is not checked, so a
+nullable edge can stay unset.
+
+The database only accepts a foreign key to columns backed by a unique index over
+exactly those columns, covering every row. The target schema must therefore
+declare `CompositeIndex(field_names=["document_id", "id"], unique=True,
+where=None)`. Because `CompositeIndex` is partial by default, that `where=None`
+matters. Gencode rejects a composite foreign key without such an index, one with
+fewer than two columns (use an `EdgeField`), one naming a column either side
+lacks, and one declared on or targeting a pattern.
+
+`name` is optional. Without it, the metadata's naming convention names the
+constraint. A convention built from the first column only, such as
+`%(table_name)s_%(column_0_name)s_fkey`, gives the composite key the same name
+as that column's edge foreign key, so pass a `name` in that case.
 
 #### Privacy configuration
 

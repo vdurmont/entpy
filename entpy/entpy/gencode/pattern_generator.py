@@ -2,6 +2,7 @@ from entpy import Pattern, Schema
 from entpy.framework.fields.edge_field import EdgeField
 from entpy.gencode.base_generator import _generate_fields
 from entpy.gencode.base_generator import generate as generate_base
+from entpy.gencode.foreign_key_validation import validate_composite_foreign_keys
 from entpy.gencode.generated_content import GeneratedContent
 from entpy.gencode.model_generator import generate as generate_model
 from entpy.gencode.query_generator import generate as generate_query
@@ -22,6 +23,7 @@ def generate(
     serialization: SerializationContext | None = None,
 ) -> str:
     pattern = pattern_class()
+    validate_composite_foreign_keys(pattern)
     validate_descriptor(pattern, serialization)
     base_name = pattern_class.__name__.removesuffix("Pattern")
 
